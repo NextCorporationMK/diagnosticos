@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Diagnóstico de Vendas · Next Assessoria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0A0A0A; --white:#FFFFFF; --cyan:#00B4FF; --cyan-dark:#0092D6;
+    --cyan-soft:#E5F7FF; --gray:#5A5A5A; --line:#E4E4E4; --bg:#F5F6F7; --field:#FAFAFA;
+    --title-font:"Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --body-font:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:var(--body-font);
+    background:var(--bg); color:var(--black); line-height:1.55; font-size:16px;
+  }
+  .topbar{height:5px; background:var(--black);}
+  .topbar .accent{height:5px; width:120px; background:var(--cyan);}
+  .wrap{max-width:640px; margin:0 auto; padding:0 18px 150px;}
+
+  .brand{font-size:12px; letter-spacing:2px; color:var(--gray); font-weight:700; text-transform:uppercase;}
+  h1{font-family:var(--title-font); font-size:27px; margin:6px 0 2px; font-weight:800; line-height:1.2;}
+  h2{font-family:var(--title-font); font-size:21px; margin:2px 0 4px; font-weight:700; line-height:1.25;}
+  .sub{color:var(--gray); font-size:14px; margin:0 0 14px;}
+
+  /* barra de progresso fixa no topo */
+  .progress-shell{position:sticky; top:0; z-index:20; background:var(--bg); padding:12px 0 8px;}
+  .progress-track{height:8px; background:var(--line); border-radius:20px; overflow:hidden;}
+  .progress-fill{height:100%; width:0%; background:var(--cyan); border-radius:20px; transition:width .3s ease;}
+  .progress-meta{display:flex; justify-content:space-between; font-size:12px; color:var(--gray); margin-top:6px;}
+  .progress-meta b{color:var(--black);}
+
+  /* telas do passo a passo */
+  .step{display:none; animation:fadeIn .25s ease;}
+  .step.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  /* tela de abertura */
+  .hero{padding-top:26px;}
+  .intro{background:var(--white); border-left:4px solid var(--cyan); padding:14px 16px; border-radius:0 10px 10px 0; font-size:15px; color:#333; margin:16px 0 12px;}
+  .tip{background:var(--cyan-soft); border-left:4px solid var(--cyan); padding:11px 14px; border-radius:0 10px 10px 0; font-size:13.5px; color:#075E82; margin:0 0 16px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px;}
+  .chip{background:var(--white); border:1px solid var(--line); border-radius:30px; padding:7px 14px; font-size:13px; font-weight:600; color:#333;}
+  .chip b{color:var(--cyan-dark);}
+  .autosave-note{font-size:13px; color:var(--gray); margin:0 0 8px;}
+
+  /* cabeçalho de cada parte */
+  .part-label{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--cyan-dark); font-weight:700; margin:18px 0 6px;}
+  .section{background:var(--white); border-radius:14px; padding:6px 18px 18px; margin-bottom:18px; border:1px solid var(--line);}
+  .section-head{display:flex; align-items:center; gap:10px; margin:14px 0 6px; padding-bottom:12px; border-bottom:1px solid var(--line);}
+  .section-num{background:var(--black); color:var(--white); font-weight:700; font-size:13px; width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; border-left:3px solid var(--cyan); flex-shrink:0;}
+  .section-title{font-family:var(--title-font); font-size:17px; font-weight:700;}
+
+  .q{padding:18px 0 8px; border-bottom:1px solid #F0F0F0;}
+  .q:last-child{border-bottom:none;}
+  .q-label{font-size:15.5px; font-weight:600; margin-bottom:10px; display:block;}
+  .q-num{color:var(--cyan-dark); font-weight:800; margin-right:6px;}
+  .star{color:var(--cyan-dark); font-weight:700;}
+  .q-hint{display:block; font-weight:400; color:var(--gray); font-size:13px; margin-top:3px;}
+  input[type=text], textarea{
+    width:100%; border:1.5px solid var(--line); background:var(--field); border-radius:12px;
+    padding:13px 14px; font-size:16px; font-family:inherit; color:var(--black); resize:none; transition:border-color .15s;
+    display:block; overflow:hidden;
+  }
+  input[type=text]:focus, textarea:focus{outline:none; border-color:var(--cyan); background:var(--white);}
+  textarea{min-height:88px;}
+
+  /* revisão final */
+  .review-card{background:var(--white); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:center; gap:12px;}
+  .review-num{background:var(--black); color:var(--white); font-weight:700; font-size:12px; width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; border-left:3px solid var(--cyan); flex-shrink:0;}
+  .review-info{flex:1; min-width:0;}
+  .review-title{font-weight:700; font-size:14.5px;}
+  .review-count{font-size:12.5px; color:var(--gray);}
+  .review-count.ok{color:#1E8E5A; font-weight:600;}
+  .review-edit{background:var(--white); border:1.5px solid var(--line); border-radius:9px; padding:8px 13px; font-size:13px; font-weight:600; color:#333; cursor:pointer; font-family:inherit; flex-shrink:0;}
+  .warn-box{background:#FFF7E8; border-left:4px solid #FFB020; padding:12px 14px; border-radius:0 10px 10px 0; font-size:13.5px; color:#7A5A0E; margin:14px 0;}
+  .send-note{background:var(--cyan-soft); border-left:4px solid var(--cyan); padding:12px 14px; border-radius:0 10px 10px 0; font-size:13.5px; color:#075E82; margin:14px 0;}
+  .danger-link{display:block; text-align:center; margin:22px auto 0; background:none; border:none; color:#C0392B; font-size:13px; font-family:inherit; text-decoration:underline; cursor:pointer;}
+
+  /* salvar e continuar depois */
+  .save-status{font-size:11.5px; text-align:right; margin-top:3px; min-height:15px; color:#1E8E5A;}
+  .save-later{display:block; margin:2px auto 20px; background:var(--white); border:1.5px solid var(--line); border-radius:30px; padding:10px 20px; font-size:13.5px; font-weight:600; color:#333; cursor:pointer;}
+  .overlay{position:fixed; inset:0; background:rgba(10,10,10,.45); z-index:40; display:none; align-items:flex-end; justify-content:center; padding:14px;}
+  .overlay.open{display:flex;}
+  .modal{background:var(--white); border-radius:16px; padding:22px 20px calc(18px + env(safe-area-inset-bottom)); max-width:480px; width:100%;}
+  .modal h3{font-family:var(--title-font); font-size:19px; margin:0 0 8px;}
+  .modal p{font-size:14px; color:#333; margin:0 0 14px;}
+  .modal .btn{width:100%; margin-bottom:10px; flex:none;}
+  .copy-ok{background:var(--cyan-soft); border-left:4px solid var(--cyan); padding:10px 12px; border-radius:0 8px 8px 0; font-size:13px; color:#075E82; margin:0 0 12px; display:none;}
+  .link-btn{background:none; border:none; color:var(--cyan-dark); font-size:13.5px; font-weight:600; font-family:inherit; text-decoration:underline; cursor:pointer; padding:0; margin:4px 0 0;}
+  .restore-box{margin-top:12px; display:none;}
+  .restore-box .btn{margin-top:10px; width:100%;}
+  .restore-msg{font-size:13px; margin-top:8px;}
+
+  /* barra de navegação fixa no rodapé */
+  .actions{position:fixed; left:0; right:0; bottom:0; background:var(--white); border-top:1px solid var(--line); padding:12px 18px calc(12px + env(safe-area-inset-bottom)); z-index:30;}
+  .actions-inner{max-width:640px; margin:0 auto; display:flex; gap:10px;}
+  button{font-family:inherit;}
+  .btn{font-size:16px; font-weight:700; border-radius:12px; padding:15px 16px; cursor:pointer; border:none; flex:1;}
+  .btn-primary{background:var(--cyan); color:var(--black);}
+  .btn-primary:active{background:var(--cyan-dark); color:var(--white);}
+  .btn-ghost{background:var(--white); color:var(--gray); border:1.5px solid var(--line); flex:0 0 auto; padding:15px 20px;}
+  .foot{text-align:center; color:#AEAEAE; font-size:11px; margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="accent"></div></div>
+<div class="wrap">
+
+  <div class="progress-shell" id="progressShell" style="display:none;">
+    <div class="progress-track"><div class="progress-fill" id="pf"></div></div>
+    <div class="progress-meta"><span id="stepLabel"></span><span><b id="doneCount">0</b> de 36 respondidas</span></div>
+    <div class="save-status" id="saveStatus"></div>
+  </div>
+
+  <!-- tela de abertura -->
+  <div class="step hero" id="step-0">
+    <div style="padding-top:26px;">
+      <div class="brand">Next Assessoria</div>
+      <h1>Diagnóstico de Vendas</h1>
+      <p class="sub">Brenda Sabrina · Instituto Teológico Renascer</p>
+    </div>
+    <div class="intro">
+      Brenda, pra montarmos seu plano de ação com precisão, precisamos entender a fundo a sua operação hoje.
+      Quanto mais real e detalhada for a resposta, mais certeiro será o diagnóstico. Não existe resposta certa ou errada:
+      o objetivo é enxergar exatamente onde estão suas oportunidades. Responda com calma, com as suas próprias palavras.
+    </div>
+    <div class="chips">
+      <span class="chip"><b>7</b> partes</span>
+      <span class="chip"><b>36</b> perguntas</span>
+      <span class="chip">Pode pausar quando quiser</span>
+    </div>
+    <div class="tip">As perguntas com <span class="star">★</span> são as mais importantes. Se puder, capriche nelas.</div>
+    <p class="autosave-note">Suas respostas ficam salvas automaticamente neste aparelho. Se precisar parar no meio, é só voltar depois pelo mesmo link: você continua de onde parou. Dentro do formulário também existe o botão "Salvar e continuar depois", que guarda uma cópia de segurança extra.</p>
+    <button type="button" class="link-btn" id="restoreLink">Já tem uma cópia de segurança? Toque aqui para recuperar suas respostas</button>
+    <div class="restore-box" id="restoreBox">
+      <textarea id="restoreInput" placeholder="Cole aqui o código da sua cópia de segurança" rows="3"></textarea>
+      <button type="button" class="btn btn-primary" id="restoreBtn">Recuperar respostas</button>
+      <div class="restore-msg" id="restoreMsg"></div>
+    </div>
+  </div>
+
+  <!-- as partes 1 a 7 são montadas pelo script aqui dentro -->
+  <form id="form" onsubmit="return false;"></form>
+
+  <!-- revisão e envio -->
+  <div class="step" id="step-review">
+    <div class="part-label">Última etapa</div>
+    <h2>Revise antes de enviar</h2>
+    <p class="sub">Confira se ficou tudo certo. Se quiser completar alguma parte, toque em Rever.</p>
+    <div id="reviewList"></div>
+    <div class="warn-box" id="warnBox" style="display:none;"></div>
+    <div class="send-note">
+      Ao tocar em "Enviar respostas no WhatsApp", o aplicativo abre com todas as suas respostas prontas na conversa
+      com a Next. Você só precisa tocar em enviar lá. Se por acaso a mensagem aparecer vazia, não se preocupe: as
+      respostas também ficam copiadas, é só segurar o dedo no campo de texto do WhatsApp e tocar em Colar.
+    </div>
+    <button type="button" class="danger-link" id="clearBtn">Apagar todas as respostas e recomeçar</button>
+    <div class="foot">Next Assessoria · nextassessoria.com</div>
+  </div>
+
+</div>
+
+<div class="overlay" id="saveOverlay">
+  <div class="modal">
+    <h3>Progresso salvo ✓</h3>
+    <p>Suas respostas já estão guardadas neste aparelho. Pode fechar agora e voltar depois pelo mesmo link, neste mesmo celular, que você continua de onde parou.</p>
+    <p>Se quiser uma garantia extra, guarde uma cópia de segurança: o código é copiado e você pode colar nas suas anotações ou em uma conversa só sua no WhatsApp. Para usar, é só tocar em recuperar na tela inicial do formulário e colar o código.</p>
+    <div class="copy-ok" id="copyOk">Código copiado ✓ Agora cole nas suas anotações ou em uma conversa com você mesma no WhatsApp.</div>
+    <button type="button" class="btn btn-ghost" id="backupBtn">Guardar cópia de segurança</button>
+    <button type="button" class="btn btn-primary" id="closeOverlayBtn">Voltar a responder</button>
+  </div>
+</div>
+
+<div class="actions">
+  <div class="actions-inner" id="navBar"></div>
+</div>
+
+<script>
+// Número que recebe as respostas (WhatsApp da Next), com DDI e DDD, só dígitos.
+var WHATSAPP_DESTINO = "5511948779809";
+
+var BLOCOS = [
+  { n:"01", t:"Números da sua operação", q:[
+    {id:1, s:true, label:"Quantos leads você recebe por mês?", hint:"Somando sistema, remarketing e seus próprios contatos.", area:false},
+    {id:2, s:true, label:"Desses leads, quantos respondem sua primeira mensagem?", area:false},
+    {id:3, s:true, label:"Quantos chegam até a confirmação (o momento em que pede os três telefones)?", area:false},
+    {id:4, s:false, label:"Quantos desistem exatamente na etapa dos três telefones?", area:false},
+    {id:5, s:false, label:"Quantos fecham matrícula de fato?", area:false},
+    {id:6, s:false, label:"Qual o valor do curso Bacharel Livre?", hint:"Entrada, parcelas e prazo.", area:true},
+    {id:7, s:false, label:"Qual foi seu melhor mês desde que entrou? E o pior?", hint:"O que foi diferente entre eles?", area:true},
+    {id:8, s:false, label:"Além do Bacharel Livre, quais outros cursos você vende e com que frequência?", area:true},
+  ]},
+  { n:"02", t:"O fluxo da sua conversa", q:[
+    {id:9, s:true, label:"Cole aqui sua primeira mensagem para um lead novo.", hint:"Copie exatamente como você manda hoje.", area:true},
+    {id:10, s:false, label:"Cole a mensagem que você manda quando o cliente demora a responder.", area:true},
+    {id:11, s:false, label:"Cole a mensagem que você manda na hora de pedir os três telefones.", area:true},
+    {id:12, s:false, label:"Quanto tempo em média leva do primeiro contato até a matrícula fechada?", area:false},
+    {id:13, s:false, label:"Você fala por áudio, texto, chamada ou vídeo? Qual funciona melhor?", area:false},
+    {id:14, s:false, label:"Em qual horário do dia seus leads mais respondem?", area:false},
+  ]},
+  { n:"03", t:"Objeções dos clientes", q:[
+    {id:15, s:true, label:"Quais as 5 frases mais comuns que o cliente fala quando NÃO fecha?", hint:"Escreva com as palavras dele.", area:true},
+    {id:16, s:false, label:"Qual objeção você mais tem dificuldade de responder?", area:true},
+    {id:17, s:false, label:"O que você responde hoje quando o cliente questiona os três telefones?", area:true},
+    {id:18, s:false, label:"Já teve alguém que falou 'vou pensar' e depois voltou? O que fez ele voltar?", area:true},
+  ]},
+  { n:"04", t:"Perfil de quem compra", q:[
+    {id:19, s:true, label:"Descreva a última pessoa que você matriculou.", hint:"Idade, o que faz, por que fez o curso e o que queria conquistar.", area:true},
+    {id:20, s:false, label:"Qual o motivo mais comum que leva alguém a procurar o curso?", hint:"Transição de carreira, exigência da igreja, realização pessoal, outro.", area:true},
+    {id:21, s:false, label:"O que faz o cliente escolher o Instituto Renascer e não outro?", area:true},
+    {id:22, s:false, label:"Existe algum tipo de lead que você já sabe que dificilmente fecha? Qual?", area:true},
+  ]},
+  { n:"05", t:"Instagram e autoridade", q:[
+    {id:23, s:true, label:"Qual seu @ do Instagram?", hint:"É perfil pessoal ou tem um separado pro trabalho?", area:false},
+    {id:24, s:false, label:"Quantos seguidores e quantos posts você tem hoje?", area:false},
+    {id:25, s:false, label:"Você já postou algum vídeo aparecendo? Qual foi o resultado?", area:true},
+    {id:26, s:false, label:"Quantos alunos que você matriculou continuam em contato e topariam gravar um depoimento? Cite nomes.", area:true},
+    {id:27, s:true, label:"Qual seu maior desconforto de gravar vídeo aparecendo?", hint:"Aparência, texto, tempo, medo do julgamento do Instituto.", area:true},
+    {id:28, s:false, label:"O Instituto permite que você poste conteúdo próprio sobre os cursos? Tem alguma regra?", area:true},
+  ]},
+  { n:"06", t:"Rotina e capacidade de execução", q:[
+    {id:29, s:true, label:"Quanto tempo por dia você consegue dedicar a executar esse plano, fora as 7h de trabalho?", area:false},
+    {id:30, s:false, label:"Em quais dias e horários você tem mais disponibilidade pra gravar conteúdo?", area:true},
+    {id:31, s:false, label:"Você tem tripé, ring light ou algo do tipo? Qual celular usa?", area:true},
+    {id:32, s:false, label:"Quantos clientes você acompanha em follow-up ao mesmo tempo sem se perder? Usa algum sistema ou é tudo no WhatsApp?", area:true},
+  ]},
+  { n:"07", t:"Contexto e limites", q:[
+    {id:33, s:false, label:"A Bárbara (a colega que tem resultado) faz o que de diferente de você?", area:true},
+    {id:34, s:false, label:"Existe alguma regra do Instituto sobre uso do nome da instituição ou divulgação de valores?", area:true},
+    {id:35, s:true, label:"Em quanto tempo você precisa ver resultado pra considerar que valeu a pena?", area:false},
+    {id:36, s:false, label:"O que você já tentou antes e não funcionou?", area:true},
+  ]},
+];
+
+var STORAGE_KEY = "diag_brenda_next";
+var STEP_KEY = "diag_brenda_next_step";
+var TOTAL = 36;
+var TOTAL_STEPS = BLOCOS.length + 2; // abertura + 7 partes + revisão
+var REVIEW_STEP = BLOCOS.length + 1;
+var currentStep = 0;
+
+var form = document.getElementById("form");
+
+function esc(s){ return s.replace(/"/g,'&quot;'); }
+
+function build(){
+  BLOCOS.forEach(function(b, i){
+    var step = document.createElement("div");
+    step.className = "step";
+    step.id = "step-" + (i+1);
+
+    var sec = document.createElement("div");
+    sec.className = "section";
+    sec.innerHTML = '<div class="section-head"><div class="section-num">'+b.n+'</div><div class="section-title">'+b.t+'</div></div>';
+
+    b.q.forEach(function(item){
+      var wrap = document.createElement("div"); wrap.className = "q";
+      var star = item.s ? ' <span class="star">★</span>' : '';
+      var hint = item.hint ? '<span class="q-hint">'+item.hint+'</span>' : '';
+      var field = item.area
+        ? '<textarea data-id="'+item.id+'" rows="3"></textarea>'
+        : '<input type="text" data-id="'+item.id+'">';
+      wrap.innerHTML = '<label class="q-label"><span class="q-num">'+item.id+'.</span>'+esc(item.label)+star+hint+'</label>'+field;
+      sec.appendChild(wrap);
+    });
+
+    var label = document.createElement("div");
+    label.className = "part-label";
+    label.textContent = "Parte " + (i+1) + " de " + BLOCOS.length;
+    step.appendChild(label);
+    step.appendChild(sec);
+
+    var saveLater = document.createElement("button");
+    saveLater.type = "button";
+    saveLater.className = "save-later";
+    saveLater.textContent = "Salvar e continuar depois";
+    saveLater.addEventListener("click", openSaveOverlay);
+    step.appendChild(saveLater);
+
+    form.appendChild(step);
+  });
+}
+build();
+
+var fields = Array.prototype.slice.call(document.querySelectorAll("[data-id]"));
+
+/* respostas salvas automaticamente no aparelho */
+function load(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    fields.forEach(function(f){ if(data[f.dataset.id]) f.value = data[f.dataset.id]; });
+  }catch(e){}
+}
+var saveTimer = null;
+function save(){
+  var data = {};
+  fields.forEach(function(f){ if(f.value.trim()) data[f.dataset.id] = f.value; });
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+  updateProgress();
+  var st = document.getElementById("saveStatus");
+  st.style.color = "#8A8A8A";
+  st.textContent = "Salvando...";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    st.style.color = "#1E8E5A";
+    st.textContent = "Tudo salvo neste aparelho ✓";
+  }, 500);
+}
+function answeredCount(){
+  return fields.filter(function(f){ return f.value.trim().length > 0; }).length;
+}
+function updateProgress(){
+  var done = answeredCount();
+  document.getElementById("pf").style.width = Math.round(done/TOTAL*100) + "%";
+  document.getElementById("doneCount").textContent = done;
+}
+
+/* caixas de texto crescem junto com a resposta */
+function grow(el){
+  if(el.tagName !== "TEXTAREA") return;
+  el.style.height = "auto";
+  el.style.height = (el.scrollHeight + 2) + "px";
+}
+fields.forEach(function(f){
+  f.addEventListener("input", function(){ save(); grow(f); });
+});
+
+/* navegação entre as telas */
+function stepEl(i){
+  return i === 0 ? document.getElementById("step-0")
+       : i === REVIEW_STEP ? document.getElementById("step-review")
+       : document.getElementById("step-" + i);
+}
+function goTo(i){
+  currentStep = Math.max(0, Math.min(TOTAL_STEPS - 1, i));
+  for(var k = 0; k < TOTAL_STEPS; k++){ stepEl(k).classList.remove("active"); }
+  stepEl(currentStep).classList.add("active");
+
+  document.getElementById("progressShell").style.display = currentStep === 0 ? "none" : "block";
+  var lbl = document.getElementById("stepLabel");
+  if(currentStep >= 1 && currentStep <= BLOCOS.length){
+    lbl.textContent = "Parte " + currentStep + " de " + BLOCOS.length;
+  }else if(currentStep === REVIEW_STEP){
+    lbl.textContent = "Revisão final";
+    buildReview();
+  }else{
+    lbl.textContent = "";
+  }
+
+  renderNav();
+  try{ localStorage.setItem(STEP_KEY, String(currentStep)); }catch(e){}
+  window.scrollTo(0, 0);
+  if(currentStep >= 1 && currentStep <= BLOCOS.length){
+    stepEl(currentStep).querySelectorAll("textarea").forEach(grow);
+  }
+}
+
+function renderNav(){
+  var bar = document.getElementById("navBar");
+  bar.innerHTML = "";
+
+  if(currentStep === 0){
+    var hasSaved = answeredCount() > 0;
+    var start = document.createElement("button");
+    start.type = "button"; start.className = "btn btn-primary";
+    start.textContent = hasSaved ? "Continuar de onde parei" : "Começar";
+    start.addEventListener("click", function(){
+      var saved = 1;
+      if(hasSaved){
+        try{ saved = parseInt(localStorage.getItem(STEP_KEY), 10) || 1; }catch(e){}
+        if(saved < 1 || saved > REVIEW_STEP) saved = 1;
+      }
+      goTo(saved);
+    });
+    bar.appendChild(start);
+    return;
+  }
+
+  var back = document.createElement("button");
+  back.type = "button"; back.className = "btn btn-ghost";
+  back.textContent = "Voltar";
+  back.addEventListener("click", function(){ goTo(currentStep - 1); });
+  bar.appendChild(back);
+
+  var next = document.createElement("button");
+  next.type = "button"; next.className = "btn btn-primary";
+  if(currentStep === REVIEW_STEP){
+    next.textContent = "Enviar respostas no WhatsApp";
+    next.addEventListener("click", send);
+  }else if(currentStep === BLOCOS.length){
+    next.textContent = "Revisar e enviar";
+    next.addEventListener("click", function(){ goTo(currentStep + 1); });
+  }else{
+    next.textContent = "Continuar";
+    next.addEventListener("click", function(){ goTo(currentStep + 1); });
+  }
+  bar.appendChild(next);
+}
+
+/* tela de revisão */
+function buildReview(){
+  var list = document.getElementById("reviewList");
+  list.innerHTML = "";
+  var missingStars = [];
+
+  BLOCOS.forEach(function(b, i){
+    var done = 0;
+    b.q.forEach(function(item){
+      var f = document.querySelector('[data-id="'+item.id+'"]');
+      var filled = f && f.value.trim().length > 0;
+      if(filled) done++;
+      if(item.s && !filled) missingStars.push({id:item.id, part:i+1});
+    });
+    var card = document.createElement("div");
+    card.className = "review-card";
+    var countCls = done === b.q.length ? "review-count ok" : "review-count";
+    card.innerHTML = '<div class="review-num">'+b.n+'</div>'
+      + '<div class="review-info"><div class="review-title">'+b.t+'</div>'
+      + '<div class="'+countCls+'">'+done+' de '+b.q.length+' respondidas</div></div>';
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "review-edit"; btn.textContent = "Rever";
+    btn.addEventListener("click", function(){ goTo(i+1); });
+    card.appendChild(btn);
+    list.appendChild(card);
+  });
+
+  var warn = document.getElementById("warnBox");
+  if(missingStars.length){
+    var itens = missingStars.map(function(m){ return "pergunta " + m.id + " (parte " + m.part + ")"; }).join(", ");
+    warn.innerHTML = "<b>★ Ficaram sem resposta algumas perguntas importantes:</b> " + itens + ". Se puder, vale muito a pena respondê-las antes de enviar.";
+    warn.style.display = "block";
+  }else{
+    warn.style.display = "none";
+  }
+}
+
+/* montagem e envio da mensagem */
+function buildText(){
+  var lines = ["*DIAGNÓSTICO DE VENDAS · BRENDA SABRINA*", "_Instituto Teológico Renascer_", ""];
+  BLOCOS.forEach(function(b){
+    var blockLines = [];
+    b.q.forEach(function(item){
+      var f = document.querySelector('[data-id="'+item.id+'"]');
+      var val = f && f.value.trim() ? f.value.trim() : "(sem resposta)";
+      blockLines.push("*"+item.id+".* "+item.label+"\n"+val);
+    });
+    lines.push("*"+b.n+" · "+b.t+"*");
+    lines.push(blockLines.join("\n\n"));
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+function copyText(texto){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).catch(function(){ copyFallback(texto); });
+  }else{
+    copyFallback(texto);
+  }
+}
+function copyFallback(texto){
+  try{
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }catch(e){}
+}
+
+function send(){
+  var texto = buildText();
+  copyText(texto);
+  var url = "https://wa.me/" + WHATSAPP_DESTINO + "?text=" + encodeURIComponent(texto);
+  var w = window.open(url, "_blank");
+  if(!w){ window.location.href = url; }
+}
+
+/* cópia de segurança do progresso */
+var BACKUP_PREFIX = "NEXTDIAG1.";
+function exportCode(){
+  var data = {};
+  fields.forEach(function(f){ if(f.value.trim()) data[f.dataset.id] = f.value; });
+  var json = JSON.stringify(data);
+  return BACKUP_PREFIX + btoa(unescape(encodeURIComponent(json)));
+}
+function importCode(code){
+  code = (code || "").replace(/\s+/g, "");
+  if(code.indexOf(BACKUP_PREFIX) !== 0) return -1;
+  try{
+    var json = decodeURIComponent(escape(atob(code.slice(BACKUP_PREFIX.length))));
+    var data = JSON.parse(json);
+    var n = 0;
+    fields.forEach(function(f){
+      if(data[f.dataset.id]){ f.value = data[f.dataset.id]; n++; }
+    });
+    save();
+    return n;
+  }catch(e){ return -1; }
+}
+
+function openSaveOverlay(){
+  save();
+  document.getElementById("copyOk").style.display = "none";
+  document.getElementById("saveOverlay").classList.add("open");
+}
+document.getElementById("closeOverlayBtn").addEventListener("click", function(){
+  document.getElementById("saveOverlay").classList.remove("open");
+});
+document.getElementById("saveOverlay").addEventListener("click", function(e){
+  if(e.target === this){ this.classList.remove("open"); }
+});
+document.getElementById("backupBtn").addEventListener("click", function(){
+  copyText(exportCode());
+  document.getElementById("copyOk").style.display = "block";
+});
+
+document.getElementById("restoreLink").addEventListener("click", function(){
+  var box = document.getElementById("restoreBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+});
+document.getElementById("restoreBtn").addEventListener("click", function(){
+  var n = importCode(document.getElementById("restoreInput").value);
+  var msg = document.getElementById("restoreMsg");
+  if(n >= 0){
+    msg.style.color = "#1E8E5A";
+    msg.textContent = n + " respostas recuperadas ✓ Toque no botão lá embaixo para continuar de onde parou.";
+    document.getElementById("restoreInput").value = "";
+    renderNav();
+  }else{
+    msg.style.color = "#C0392B";
+    msg.textContent = "Não foi possível ler esse código. Confira se você copiou a cópia de segurança inteira e tente de novo.";
+  }
+});
+
+document.getElementById("clearBtn").addEventListener("click", function(){
+  if(confirm("Apagar todas as respostas deste aparelho?")){
+    try{
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STEP_KEY);
+    }catch(e){}
+    fields.forEach(function(f){ f.value = ""; });
+    updateProgress();
+    goTo(0);
+  }
+});
+
+load();
+updateProgress();
+goTo(0);
+</script>
+</body>
+</html>
